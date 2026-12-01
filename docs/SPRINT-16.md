@@ -1,5 +1,7 @@
 # RARY Vizion — Sprint 16
 
+> Historical note (2026-12-01): the static `/demo` fixtures documented below were removed; `/demo` redirects to `/register` and production pages use the registered account's persisted data.
+
 ## Estado
 
 **Parcial.** Foi criado o fluxo Windows para Supabase hospedado de desenvolvimento, proteção por project ref, validador de migrations, harness de integração, preview visual, Activity Center inicial e cronograma Gantt com datas persistidas. A CLI está instalada. O usuário confirmou que o ref existente em `.env` é projeto de desenvolvimento isolado e autorizou migrations e CRUD de teste. Ainda faltam acesso CLI e senha DB em arquivo local; nenhuma migration foi aplicada até este momento.

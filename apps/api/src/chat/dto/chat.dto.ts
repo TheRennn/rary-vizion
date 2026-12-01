@@ -4,7 +4,9 @@ import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsInt,
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -33,11 +35,51 @@ export class CreateGroupConversationDto {
   participantIds!: string[];
 }
 
+export class CreateChannelDto {
+  @IsString() @MinLength(1) @MaxLength(80)
+  name!: string;
+
+  @IsOptional() @IsString() @MaxLength(500)
+  description?: string;
+
+  @IsIn(['PUBLIC', 'PRIVATE'])
+  visibility!: 'PUBLIC' | 'PRIVATE';
+
+  @IsOptional() @IsArray() @ArrayUnique() @ArrayMaxSize(100) @IsUUID('4', { each: true })
+  memberIds: string[] = [];
+}
+
 export class SendMessageDto {
-  @IsString()
-  @MinLength(1)
+  @IsOptional() @IsString()
   @MaxLength(4000)
-  body!: string;
+  body = '';
+
+  @IsOptional() @IsArray() @ArrayUnique() @ArrayMaxSize(10) @IsUUID('4', { each: true })
+  attachmentIds: string[] = [];
+
+  @IsOptional() @IsUUID()
+  parentMessageId?: string;
+}
+
+export class PrepareChatAttachmentDto {
+  @IsString() @MinLength(1) @MaxLength(180)
+  fileName!: string;
+
+  @IsString() @MaxLength(120)
+  mimeType!: string;
+
+  @Type(() => Number) @IsInt() @Min(1) @Max(20971520)
+  fileSize!: number;
+}
+
+export class MessageReactionDto {
+  @IsIn(['👍', '❤️', '😂', '🎉', '👀'])
+  emoji!: string;
+}
+
+export class PinMessageDto {
+  @IsBoolean()
+  pinned!: boolean;
 }
 
 export class ListMessagesQueryDto {

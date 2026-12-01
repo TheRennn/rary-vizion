@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/components/auth-provider';
 import { formatDuration, formatTime } from '@/lib/format';
 import type { PresenceStatus, TimeEntry, TimeEntryType, TodayResponse } from '@/lib/types';
+import { TimeAdjustments } from './time-adjustments';
 
 const ACTIONS: Record<PresenceStatus, { type: TimeEntryType; label: string; primary?: boolean }[]> = {
   OFFLINE: [{ type: 'CLOCK_IN', label: 'Iniciar jornada', primary: true }],
@@ -133,7 +134,7 @@ export default function TimePage() {
               {data.entries.map((e) => (
                 <li key={e.id} className="flex items-center gap-3 rounded-xl px-2 py-2.5">
                   <span className="h-2 w-2 rounded-full bg-primary" />
-                  <span className="flex-1 text-sm">{ENTRY_LABEL[e.type]}</span>
+                  <span className="flex-1 text-sm">{ENTRY_LABEL[e.type]}{e.adjustmentRequestId ? <span className="ml-2 text-[10px] text-emerald-200">Ajuste aprovado</span> : null}</span>
                   <span className="font-mono text-xs text-muted">{formatTime(e.recordedAt)}</span>
                 </li>
               ))}
@@ -153,7 +154,7 @@ export default function TimePage() {
           <div className="divide-y divide-line/70">
             {history.slice(0, 12).map((e) => (
               <div key={e.id} className="flex items-center justify-between px-5 py-3 text-sm">
-                <span>{ENTRY_LABEL[e.type]}</span>
+                <span>{ENTRY_LABEL[e.type]}{e.adjustmentRequestId ? <span className="ml-2 text-[10px] text-emerald-200">Ajuste aprovado</span> : null}</span>
                 <time className="text-xs text-muted" dateTime={e.recordedAt}>
                   {new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(e.recordedAt))}
                 </time>
@@ -162,6 +163,7 @@ export default function TimePage() {
           </div>
         )}
       </section>
+      <TimeAdjustments history={history} canRequest={can('time', 'create')} canApprove={can('time', 'approve')} onUpdated={() => void load()} />
     </div>
   );
 }

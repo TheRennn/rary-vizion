@@ -29,6 +29,17 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
   if (typeof supabasePublicKey !== 'string' || !supabasePublicKey.trim()) errors.push('SUPABASE_PUBLISHABLE_KEY é obrigatório');
   if (typeof supabaseSecretKey !== 'string' || !supabaseSecretKey.trim()) errors.push('SUPABASE_SECRET_KEY é obrigatório apenas no backend');
 
+  const liveKitValues = ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'].map((key) => config[key]);
+  if (liveKitValues.some((value) => typeof value === 'string' && value.trim()) && liveKitValues.some((value) => typeof value !== 'string' || !value.trim())) {
+    errors.push('LIVEKIT_URL, LIVEKIT_API_KEY e LIVEKIT_API_SECRET devem ser configurados juntos');
+  }
+  if (typeof config.LIVEKIT_URL === 'string' && config.LIVEKIT_URL.trim()) {
+    try {
+      const url = new URL(config.LIVEKIT_URL);
+      if (!['wss:', 'ws:'].includes(url.protocol) || (isProduction && url.protocol !== 'wss:')) throw new Error();
+    } catch { errors.push('LIVEKIT_URL deve usar WebSocket seguro (wss://) em produção'); }
+  }
+
   const redisUrl = config.RATE_LIMIT_REDIS_URL;
   const redisToken = config.RATE_LIMIT_REDIS_TOKEN;
   const hasRedisUrl = typeof redisUrl === 'string' && redisUrl.trim().length > 0;

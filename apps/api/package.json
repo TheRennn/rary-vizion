@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:redis-integration": "node scripts/redis_integration.smoke.mjs",
     "test:supabase-integration": "node scripts/supabase-integration.smoke.mjs",
-    "test": "node --test -r ts-node/register src/time/time.rules.spec.ts src/config/env.spec.ts src/dashboard/dashboard.metrics.spec.ts src/auth/auth.controller.spec.ts src/auth/auth.service.spec.ts src/auth/permissions.service.spec.ts src/meetings/meetings.service.spec.ts src/projects/projects.service.spec.ts src/search/search.service.spec.ts src/workspace/workspace.service.spec.ts src/calendar/calendar.service.spec.ts src/activity/activity.service.spec.ts src/common/http-exception.filter.spec.ts src/common/rate-limit-store.spec.ts src/chat/chat.service.spec.ts"
+    "test": "node --test -r ts-node/register src/time/time.rules.spec.ts src/config/env.spec.ts src/dashboard/dashboard.metrics.spec.ts src/auth/auth.controller.spec.ts src/auth/permissions.service.spec.ts src/meetings/meetings.service.spec.ts src/projects/projects.service.spec.ts src/search/search.service.spec.ts src/workspace/workspace.service.spec.ts src/calendar/calendar.service.spec.ts src/activity/activity.service.spec.ts src/common/http-exception.filter.spec.ts src/common/rate-limit-store.spec.ts src/chat/chat.service.spec.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.5",
@@ -20,6 +20,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "helmet": "^8.0.0",
+    "livekit-server-sdk": "^2.20.1",
     "redis": "^5.12.4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",

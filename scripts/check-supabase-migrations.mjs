@@ -12,6 +12,12 @@ const expected = [
   '20261122000100_projects_3.sql',
   '20261122000200_workspace_focus_calendar.sql',
   '20261123000100_sprint16_activity_gantt.sql',
+  '20261201000100_documents_private_storage.sql',
+  '20261201000200_chat_channels.sql',
+  '20261201000300_chat_threads_reactions.sql',
+  '20261201000400_automations.sql',
+  '20261201000500_time_adjustments.sql',
+  '20261201000600_chat_attachments.sql',
 ];
 const files = (await readdir(directory)).filter((name) => name.endsWith('.sql')).sort();
 assert.deepEqual(files, expected, 'Migration names/order differ from the reviewed local chain');
@@ -26,7 +32,8 @@ const requiredTables = [
   'companies', 'departments', 'users', 'time_entries', 'audit_logs', 'conversations',
   'conversation_participants', 'chat_messages', 'projects', 'project_tasks', 'meetings',
   'meeting_participants', 'notifications', 'permission_grants', 'project_task_comments',
-  'project_task_dependencies', 'workspace_preferences', 'focus_sessions', 'calendar_events', 'activity_events',
+  'project_task_dependencies', 'workspace_preferences', 'focus_sessions', 'calendar_events', 'activity_events', 'documents',
+  'chat_message_reactions', 'automation_rules', 'automation_runs', 'time_adjustment_requests', 'time_adjustment_entries', 'chat_attachments',
 ];
 for (const table of requiredTables) {
   assert.match(all, new RegExp(`create\\s+table\\s+if\\s+not\\s+exists\\s+public\\.${table}\\b`, 'i'), `Missing CREATE TABLE contract: ${table}`);
@@ -39,7 +46,7 @@ assert.match(all, /grant\s+execute\s+on\s+function\s+public\.record_time_entry\s
 const webFiles = await readdir(path.join(root, 'apps', 'web', 'src'), { recursive: true });
 for (const name of webFiles.filter((item) => /\.(ts|tsx|js|jsx)$/.test(item))) {
   const contents = await readFile(path.join(root, 'apps', 'web', 'src', name), 'utf8');
-  assert.doesNotMatch(contents, /SUPABASE_SECRET_KEY|service_role/i, `Backend secret marker found in frontend source: ${name}`);
+  assert.doesNotMatch(contents, /SUPABASE_SECRET_KEY|OPENAI_API_KEY|LIVEKIT_API_SECRET|service_role/i, `Backend secret marker found in frontend source: ${name}`);
 }
 
 console.log(JSON.stringify({ status: 'passed', migrations: files, requiredTables: requiredTables.length, destructiveStatements: 0, frontendServiceRoleScan: 'passed' }, null, 2));

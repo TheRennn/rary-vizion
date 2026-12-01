@@ -4,7 +4,7 @@ import { AuditService } from '../audit/audit.service';
 import { AuthUser } from '../common/auth-user';
 import { ROLE_RANK } from '../common/roles';
 import { SupabaseDataService } from '../supabase/supabase.service';
-import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
+import { CreateUserDto, UpdateUserDto, UserListQueryDto } from './dto/user.dto';
 
 const PUBLIC_USER_SELECT = {
   id: true,
@@ -30,12 +30,47 @@ export class UsersService {
     if (error) throw new BadRequestException(`Supabase Auth: ${error.message}`);
   }
 
-  list(companyId: string) {
-    return this.db.user.findMany({
-      where: { companyId },
-      orderBy: { name: 'asc' },
+  async list(companyId: string, query: UserListQueryDto = {}) {
+    const where: Record<string, any> = { companyId };
+    if (query.departmentId) where.departmentId = query.departmentId;
+    if (query.status === 'active') where.active = true;
+    if (query.status === 'inactive') where.active = false;
+    if (query.role) where.role = query.role;
+    const q = query.q?.trim();
+    if (q) where.OR = [
+      { name: { contains: q } },
+      { email: { contains: q } },
+      { jobTitle: { contains: q } },
+    ];
+    if (query.page === undefined && query.pageSize === undefined && !query.q && !query.departmentId && !query.status && !query.role) {
+      return this.db.user.findMany({ where, orderBy: [{ name: 'asc' }, { id: 'asc' }], select: PUBLIC_USER_SELECT });
+    }
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 25;
+    const [items, total] = await Promise.all([
+      this.db.user.findMany({
+      where,
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
       select: PUBLIC_USER_SELECT,
+      }),
+      this.db.user.count({ where }),
+    ]);
+    return { items, page, pageSize, total, pages: Math.ceil(total / pageSize) };
+  }
+
+  async history(actor: AuthUser, userId: string) {
+    const target = await this.db.user.findFirst({ where: { id: userId, companyId: actor.companyId }, select: { id: true } });
+    if (!target) throw new NotFoundException('Colaborador não encontrado');
+    const logs = await this.db.auditLog.findMany({
+      where: { companyId: actor.companyId, entity: 'User', entityId: userId },
+      orderBy: { createdAt: 'desc' }, take: 50,
     });
+    const actorIds = [...new Set(logs.map((log: any) => log.actorId).filter(Boolean))];
+    const people = actorIds.length ? await this.db.user.findMany({ where: { companyId: actor.companyId, id: { in: actorIds } }, select: { id: true, name: true } }) : [];
+    const names = new Map(people.map((person: any) => [person.id, person.name]));
+    return logs.map((log: any) => ({ ...log, actorName: log.actorId ? names.get(log.actorId) ?? 'Conta removida' : 'Sistema' }));
   }
 
   async create(actor: AuthUser, dto: CreateUserDto) {

@@ -9,16 +9,28 @@ Plataforma empresarial em monorepo para gestão de colaboradores, jornada, comun
 | Dashboard | Parcial, funcional | Dados persistidos de colaboradores, jornada, departamentos, projetos ativos, tarefas abertas/atrasadas, próximas reuniões, notificações pessoais e auditoria; filtros por período e departamento em workforce/jornada e atualização periódica. IA não implementada. |
 | Meu espaço | Parcial, funcional | Resumo de jornada, tarefas, projetos, reuniões, semana integrada, inbox, chat e sessões de foco; ordem/visibilidade com persistência por usuário após migration. |
 | Workforce | Parcial, funcional | Cadastro, edição e arquivamento/reativação com auditoria; pesquisa e filtros por nome/e-mail/cargo, departamento, status e papel; tabela e cards. Filtros atuais são locais; hierarquia e histórico profissional ainda não existem. |
-| Time | Parcial, funcional | Registro de ponto, hoje, histórico e visão de equipe com regras de cálculo. Faltam justificativas, aprovações e relatórios completos. |
-| Chat | Parcial, funcional | Conversas diretas e grupos nomeados persistidos, com membros ativos da mesma empresa, paginação, leitura, polling e busca limitada às conversas do usuário. Canais, threads, anexos, reações e tempo real via socket ainda pendentes. |
-| Voice | Não implementado | Item apenas informativo na navegação; sem backend ou interface funcional. |
-| Meetings | Parcial, funcional | Agenda persistida, convites, participantes e entrada registrada. Sem áudio/vídeo ou LiveKit; a tela informa esse limite. |
-| Monitor | Não implementado | Sem monitoramento operacional. Definir limites de privacidade e permissões antes da implementação. |
+| Time | Parcial, funcional | Registro de ponto, histórico, pedidos de ajuste com aprovação auditada e registros efetivos que preservam os originais; relatórios filtrados por período/departamento e exportação. |
+| Chat | Parcial, funcional | Diretos, grupos e canais públicos/privados; paginação, leitura, respostas, reações, fixação e anexos privados de até 20 MB. Busca limitada a conversas participantes; ainda usa polling. |
+| Voice | Parcial, funcional | Salas LiveKit vinculadas a reuniões, com token por participante, controles de mídia e gravação desativada. Requer três variáveis de ambiente LiveKit na API. |
+| Meetings | Parcial, funcional | Agenda persistida, convites, participantes e sala ao vivo LiveKit quando configurado. |
+| Monitor | Parcial, funcional | Indicadores agregados de jornada, departamentos e projetos, com consultas auditadas; sem telemetria de dispositivo ou rastreamento individual. |
 | Projects | Parcial, funcional | Projetos e tarefas, Kanban com drag and drop persistido e alternativa por seletor, lista/timeline, filtros e busca, edição de tarefa, etiquetas, comentários com CRUD, subtarefas e dependências com proteção contra ciclos. |
 | Calendário | Parcial, funcional | Dia/semana/mês/agenda com reuniões autorizadas, prazos de tarefas e eventos/compromissos internos CRUD; depende das migrations adicionais pendentes. |
 | Busca global | Parcial, funcional | Ctrl/Cmd+K busca projetos, tarefas, pessoas, reuniões, mensagens de conversas participantes e eventos; resultado limitado por permissão/empresa e até 32 itens. |
 | Inbox | Funcional | Notificações persistidas por usuário, filtros, leitura individual/global e indicador de não lidas no shell. |
-| Intelligence | Não implementado | Sem integração de IA ou contexto empresarial autorizado. |
+| Documents | Parcial, funcional | Bucket privado Supabase, upload assinado até 20 MB, links de download temporários, exclusão e auditoria. Requer migrations. |
+| Intelligence | Parcial, funcional | Análises com fontes e período, usando somente métricas agregadas. Requer `OPENAI_API_KEY` e `OPENAI_MODEL`; o Vizion não persiste perguntas/respostas. |
+| Automations | Parcial, funcional | Resumos diários/semanais de projetos e tarefas enviados à Inbox, com execuções e falhas registradas. Requer migrations. |
+| Configurações | Parcial, funcional | Dados da conta, links para Meu espaço e administração de permissões. Preferências de alertas e integrações organizacionais pendentes. |
+
+### Implementação atual — 01/12/2026
+
+- Foram adicionados módulos funcionais de Documentos, Monitoramento agregado, Inteligência com fontes, Automações e Voz/LiveKit; Chat ganhou canais, respostas, reações e mensagens fixadas; Time ganhou solicitações de ajuste aprovadas e relatório de equipe filtrável.
+- Seis migrations aditivas novas versionam Storage privado, canais, reações/threads, automações, ajustes de jornada e anexos privados de chat. O validador local reconhece as doze migrations no total; elas ainda não foram aplicadas ao Supabase remoto.
+- Documentos dependem do bucket criado pela migration; IA depende de `OPENAI_API_KEY`/`OPENAI_MODEL`; áudio/vídeo depende de `LIVEKIT_URL`/`LIVEKIT_API_KEY`/`LIVEKIT_API_SECRET`. Os segredos ficam no backend.
+- Workforce ganhou filtros/paginação server-side e histórico auditado de perfil nesta entrega.
+- A tela visual `/demo`, as contas de teste e o login automático de desenvolvimento foram removidos. `/demo` agora redireciona para `/register`; empresa e perfil vêm do cadastro Supabase e os módulos mostram apenas registros persistidos.
+- Produção ainda exige credenciais do Supabase dev para aplicar migrations, decisão/configuração de Redis TLS, variáveis de ambiente de produção e revisão dos fluxos autenticados com o schema novo.
 | Auditoria | Parcial, funcional | Consulta de eventos com acesso administrativo; ampliar filtros/exportação e validar retenção. |
 
 ## Sprint 06 — Implementação funcional parcial
@@ -28,7 +40,7 @@ Plataforma empresarial em monorepo para gestão de colaboradores, jornada, comun
 - **Inbox:** `/inbox` consume notificações persistidas por usuário, permite leitura individual e leitura global.
 - **Reports:** `/reports` mostra os registros reais de jornada e exporta CSV.
 - **Shell:** o botão de notificações navega para a Inbox; projetos, reuniões e relatórios deixam de ser estados fictícios na navegação.
-- **Integrações externas pendentes:** Voice e LiveKit não são simulados; Documents depende de armazenamento privado; Intelligence depende de provedor e credenciais; PDF não é emitido sem uma biblioteca de relatório instalada.
+- **Integrações externas pendentes:** LiveKit e Intelligence exigem credenciais; Documents e anexos de Chat precisam da migration do bucket privado; PDF ainda não é emitido sem uma biblioteca de relatório instalada.
 
 O visual global usa tokens centralizados em `apps/web/src/app/globals.css` e Tailwind em `apps/web/tailwind.config.ts`. A navegação fica em `apps/web/src/components/app-shell.tsx`. As páginas “soon” não simulam dados ou ações inexistentes.
 
@@ -38,7 +50,7 @@ O visual global usa tokens centralizados em `apps/web/src/app/globals.css` e Tai
 - **Backend:** NestJS, TypeScript e API REST em `apps/api`; prefixo `/api`, porta padrão 3333.
 - **Persistência:** Supabase é a única fonte remota de dados. A API usa Supabase Auth e PostgREST com a chave secreta somente no backend; não requer `DATABASE_URL`, `DIRECT_URL`, PostgreSQL local ou Prisma.
 - **Autenticação:** cadastro, login, validação e renovação de tokens usam Supabase Auth. Access e refresh tokens ficam em cookies HttpOnly; o browser não recebe tokens em JavaScript.
-- **Domínio e módulos API:** Auth, usuários, departamentos, ponto, chat, dashboard, auditoria, projetos, reuniões, notificações e health. Voice, monitor e IA não estão implementados.
+- **Domínio e módulos API:** Auth, usuários, departamentos, ponto, chat, dashboard, auditoria, projetos, reuniões, notificações, monitor, documentos, automações, inteligência e health. LiveKit fornece mídia ao vivo quando configurado.
 - **Tempo real:** polling periódico no Dashboard e Chat; Supabase Realtime ainda não está conectado às telas.
 - **Multiempresa:** escopo vem do usuário e da sessão carregados pelo servidor. Serviços de negócio limitam consultas à empresa ou à associação do usuário. RBAC mantém `@MinRole` legado e adiciona `@RequirePermission(module, action)` com overrides persistidos por empresa.
 
@@ -61,9 +73,9 @@ npm run test:supabase-integration -w apps/api
 
 `supabase:dev:configure` verifica que o ref solicitado coincide com `apps/api/.env` e copia apenas URL/chaves para `apps/api/.env.dev.local`; não altera o `.env` operacional. Esse arquivo é ignorado pelo Git. A CLI remota recebe somente o ref configurado e requer access token e senha do banco desse projeto. `db push` exige ainda `--confirm-dev-write`.
 
-O projeto ref informado foi confirmado pelo usuário como desenvolvimento isolado e autorizado para migrations/testes. Aplique as seis migrations listadas em `supabase/migrations` com o dry-run antes do push. A API fica em `http://localhost:3333/api`; o web em `http://localhost:3000`. `/api/health` verifica conectividade e identifica `target: development` somente quando o host coincide com o ref configurado.
+O projeto ref informado foi confirmado pelo usuário como desenvolvimento isolado e autorizado para migrations/testes. Aplique as doze migrations listadas em `supabase/migrations` com o dry-run antes do push. A API fica em `http://localhost:3333/api`; o web em `http://localhost:3000`. `/api/health` verifica conectividade e identifica `target: development` somente quando o host coincide com o ref configurado.
 
-Em desenvolvimento, o app cria ou prepara `owner@demo.com` pelo Supabase Auth: `dev-login` confirma o e-mail, sincroniza a senha `DEV_DEMO_PASSWORD` (padrão local `Demo@12345`) e garante perfil ativo `OWNER`, com permissões padrão para todas as áreas. Isso só funciona com Supabase local ou explicitamente marcado como desenvolvimento; nunca use a conta demo em produção. Somente essa conta é provisionada automaticamente; os outros botões de conta de teste exigem usuários já cadastrados no Supabase. O limite padrão de login é 10 requisições por minuto por IP e rota; após um `429`, aguarde até 60 segundos antes de tentar novamente. Para desativar o login automático, defina `DEV_AUTO_LOGIN="false"` na API e `NEXT_PUBLIC_DEV_AUTO_LOGIN="false"` no web. A API bloqueia auto-login em produção.
+Para começar, crie uma empresa e a conta de proprietário em `/register`, confirme o e-mail se solicitado e entre pelo `/login`. O trigger do Supabase cria o perfil e associa a conta à empresa; usuários, projetos, jornada, mensagens e demais registros são adicionados pelos módulos autenticados. Não há usuário ou conteúdo fictício provisionado automaticamente. O limite padrão de login/cadastro é 10 requisições por minuto por IP e rota; após um `429`, aguarde até 60 segundos antes de tentar novamente.
 
 ## Qualidade e segurança — estado conhecido
 
@@ -71,15 +83,16 @@ Os documentos de Sprints 08–12 registram a arquitetura histórica e foram supe
 
 Cookies de autenticação são HttpOnly e renovados pelo refresh token do Supabase. Redis é obrigatório em produção; desenvolvimento usa contador em memória. As operações protegidas usam escopo de empresa validado no backend.
 
-- Sprint 16 parcial: Supabase CLI 3.2.0 instalada como dependência do projeto; stack local desabilitada neste Windows sem containers. O usuário confirmou e autorizou o ref dev, e `apps/api/.env.dev.local` foi criado sem alterar `.env`. Ainda faltam access token e senha DB locais; migrations e CRUD remoto seguem pendentes. Static migration check, 49/49 testes API, typechecks e build API/Web passaram. Os dez estados do `/demo` passaram por 60 combinações de viewport sem overflow horizontal do documento. Veja [docs/SPRINT-16.md](docs/SPRINT-16.md).
+- Sprint 16 parcial: Supabase CLI 3.2.0 instalada como dependência do projeto; stack local desabilitada neste Windows sem containers. O usuário confirmou e autorizou o ref dev, e `apps/api/.env.dev.local` foi criado sem alterar `.env`. Ainda faltam access token e senha DB locais; migrations e CRUD remoto seguem pendentes. Static migration check, 49/49 testes API, typechecks e build API/Web passaram na etapa histórica. A rota `/demo` usada naquela verificação foi removida nesta entrega porque apresentava fixtures em vez de dados da conta.
 - Sprint 17 parcial: harness de integração ampliado para subtarefas/exclusão, jornada de ponto, login/logout e visibilidade cross-company de evento privado. Nenhuma migration ou operação CRUD remota foi executada nesta etapa: faltam `SUPABASE_ACCESS_TOKEN` e `SUPABASE_DB_PASSWORD` no arquivo dev local. Veja [docs/SPRINT-17.md](docs/SPRINT-17.md).
 - Todas as rotas são submetidas a guardas globais; auditar cada endpoint novo para autorização, isolamento por empresa e validação de DTO.
 - Erros HTTP da API agora usam envelope comum com `statusCode`, `message`, `requestId`, `path` e `timestamp`; `X-Request-Id` correlaciona a resposta com logs sem registrar query string.
 - Falha ou ausência de credenciais retorna 401 para que o cliente limpe sessões expiradas; 403 fica reservado a usuário autenticado sem permissão.
-- Login demo e `dev-login` são recusados em `NODE_ENV=production`; sessões de usuários inativos são revogadas ao desativar a conta.
+- O cadastro real usa metadados de empresa/perfil apenas para provisionar o espaço solicitado pelo próprio usuário; sessões de usuários inativos são revogadas ao desativar a conta.
 - Login e perfis usam Supabase Auth; dados de negócio usam Supabase PostgREST. Produção exige `CORS_ORIGIN` HTTPS e Redis TLS (`rediss://` ou HTTPS REST com token). Localmente, Redis é opcional.
 - Registros de ponto são imutáveis por desenho; correções devem gerar registros/auditoria adequados.
-- Pendências: aplicar a migration Supabase adicional, validar CI e imagens Docker em runner Linux, configurar proxy TLS, revisar isolamento cross-tenant e aprovar backups/restauração recorrente.
+- Segurança de dependências (01/12/2026): `npm audit fix` aplicou updates não-major, mas `npm audit --omit=dev` ainda reporta 9 avisos (5 altos), incluindo NestJS/Express e dependências transitivas. A correção integral indicada pelo npm exige upgrade major de NestJS, que requer validação de compatibilidade e não foi forçada nesta entrega.
+- Pendências: aplicar as migrations Supabase novas, validar CI e imagens Docker em runner Linux, configurar proxy TLS, revisar isolamento cross-tenant e aprovar backups/restauração recorrente.
 - Conformidade com Portaria MTP 671/2021 não está coberta; não comercializar como REP-A sem avaliação especializada.
 
 ## Roadmap técnico

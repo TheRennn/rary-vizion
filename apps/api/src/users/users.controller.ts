@@ -1,8 +1,8 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { AuthUser } from '../common/auth-user';
 import { Role } from '../common/domain-types';
 import { CurrentUser, MinRole, RequirePermission } from '../common/decorators';
-import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
+import { CreateUserDto, UpdateUserDto, UserListQueryDto } from './dto/user.dto';
 import { UsersService } from './users.service';
 
 @Controller('users')
@@ -11,8 +11,14 @@ export class UsersController {
 
   @Get()
   @RequirePermission('workforce', 'view')
-  list(@CurrentUser() user: AuthUser) {
-    return this.users.list(user.companyId);
+  list(@CurrentUser() user: AuthUser, @Query() query: UserListQueryDto) {
+    return this.users.list(user.companyId, query);
+  }
+
+  @Get(':id/history')
+  @RequirePermission('workforce', 'view')
+  history(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.users.history(user, id);
   }
 
   @Post()
