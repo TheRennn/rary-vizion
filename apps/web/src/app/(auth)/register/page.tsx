@@ -50,19 +50,19 @@ export default function RegisterPage() {
         </div>
         <label className="block space-y-2 text-sm font-medium">
           Nome da empresa
-          <input name="companyName" required minLength={2} maxLength={80} className="input" />
+          <input name="companyName" required minLength={2} maxLength={80} autoComplete="organization" className="input mt-2 block w-full" />
         </label>
         <label className="block space-y-1 text-sm">
           Seu nome
-          <input name="name" required minLength={2} maxLength={80} autoComplete="name" className="input" />
+          <input name="name" required minLength={2} maxLength={80} autoComplete="name" className="input mt-1 block w-full" />
         </label>
         <label className="block space-y-1 text-sm">
           E-mail
-          <input name="email" type="email" required autoComplete="email" className="input" />
+          <input name="email" type="email" required autoComplete="email" className="input mt-1 block w-full" />
         </label>
         <label className="block space-y-1 text-sm">
           Senha (mínimo 8 caracteres)
-          <input name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password" className="input" />
+          <input name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password" className="input mt-1 block w-full" />
         </label>
         {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
         <button className="btn w-full" disabled={submitting}>

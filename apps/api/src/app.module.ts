@@ -21,6 +21,10 @@ import { SearchModule } from './search/search.module';
 import { WorkspaceModule } from './workspace/workspace.module';
 import { CalendarModule } from './calendar/calendar.module';
 import { ActivityModule } from './activity/activity.module';
+import { MonitorModule } from './monitor/monitor.module';
+import { DocumentsModule } from './documents/documents.module';
+import { IntelligenceModule } from './intelligence/intelligence.module';
+import { AutomationsModule } from './automations/automations.module';
 
 @Module({
   imports: [
@@ -43,6 +47,10 @@ import { ActivityModule } from './activity/activity.module';
     WorkspaceModule,
     CalendarModule,
     ActivityModule,
+    MonitorModule,
+    DocumentsModule,
+    IntelligenceModule,
+    AutomationsModule,
   ],
   providers: [
     // Ordem importa: autentica primeiro, depois valida papel.

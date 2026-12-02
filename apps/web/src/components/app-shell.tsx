@@ -23,13 +23,13 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     { href: '/time', label: 'Jornada', icon: 'clock', module: 'time' },
     { href: '/projects', label: 'Projetos', icon: 'folder', module: 'projects' },
     { href: '/chat', label: 'Chat', icon: 'chat', module: 'chat' },
-    { href: '/voice', label: 'Voz', icon: 'mic', module: 'voice', soon: true },
+    { href: '/voice', label: 'Voz', icon: 'mic', module: 'voice' },
     { href: '/meetings', label: 'Reuniões', icon: 'video', module: 'meetings' },
-    { href: '/monitor', label: 'Monitoramento', icon: 'activity', module: 'monitor', soon: true },
-    { href: '/intelligence', label: 'Inteligência', icon: 'spark', module: 'intelligence', soon: true },
-    { href: '/documents', label: 'Documentos', icon: 'file', module: 'documents', soon: true },
+    { href: '/monitor', label: 'Monitoramento', icon: 'activity', module: 'monitor' },
+    { href: '/intelligence', label: 'Inteligência', icon: 'spark', module: 'intelligence' },
+    { href: '/documents', label: 'Documentos', icon: 'file', module: 'documents' },
     { href: '/reports', label: 'Relatórios', icon: 'chart', module: 'reports' },
-    { href: '/automations', label: 'Automações', icon: 'bolt', module: 'automations', soon: true },
+    { href: '/automations', label: 'Automações', icon: 'bolt', module: 'automations' },
   ] },
   { label: 'Administração', items: [
     { href: '/audit', label: 'Auditoria', icon: 'shield', module: 'audit', admin: true },
@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     ...GROUPS.flatMap((group) => group.items.filter((item) => (!item.admin || isAdmin) && (!item.ownerOnly || isOwner) && (!item.module || can(item.module, 'view'))).map((item) => ({ label: item.label, hint: 'Navegar', href: item.href, icon: item.icon }))),
     { label: 'Abrir jornada', hint: 'Ir para o registro de jornada', href: '/time', icon: 'clock' },
     { label: 'Abrir equipe', hint: 'Ir para a gestão de pessoas', href: '/workforce', icon: 'plus' },
-    { label: 'Informações do espaço de trabalho', hint: 'Abrir painel contextual', action: () => user && openContextPanel({ title: user.company.name, eyebrow: 'Espaço de trabalho', description: 'Espaço da organização no RARY Vizion.', fields: [['Plano', 'Ambiente de demonstração'], ['Seu papel', ROLE_LABEL[user.role]], ['Conta', user.email]] }), icon: 'panel' },
+    { label: 'Informações do espaço de trabalho', hint: 'Abrir painel contextual', action: () => user && openContextPanel({ title: user.company.name, eyebrow: 'Espaço de trabalho', description: 'Espaço da organização no RARY Vizion.', fields: [['Seu papel', ROLE_LABEL[user.role]], ['Conta', user.email]] }), icon: 'panel' },
     ...searchResults.map((item) => ({ label: item.title, hint: item.subtitle, href: item.href, icon: ({ project: 'folder', task: 'check', person: 'users', meeting: 'video', conversation: 'chat', event: 'calendar' } as Record<string, string>)[item.type] ?? 'search' })),
   ], [isAdmin, isOwner, can, searchResults, user]);
   const filteredCommands = commands.filter((command) => `${command.label} ${command.hint}`.toLowerCase().includes(query.toLowerCase()));

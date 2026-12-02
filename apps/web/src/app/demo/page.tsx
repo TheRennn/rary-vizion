@@ -1,7 +1,5 @@
-import { notFound } from 'next/navigation';
-import DemoStudio from './studio';
+import { redirect } from 'next/navigation';
 
 export default function DemoPage() {
-  if (process.env.NODE_ENV === 'production') notFound();
-  return <DemoStudio />;
+  redirect('/register');
 }

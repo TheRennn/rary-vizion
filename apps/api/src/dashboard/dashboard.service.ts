@@ -51,29 +51,26 @@ export class DashboardService {
     const departmentUsers = departmentId ? await this.db.user.findMany({ where: { companyId: user.companyId, departmentId, active: true }, select: { id: true } }) : null;
     const timeEntryUserConstraint = departmentUsers ? { userId: { in: departmentUsers.map((member: any) => member.id) } } : {};
 
-    const [employees, previousEntries, periodEntries, currentHires, previousHires, departments, logs, projects, upcomingMeetings, upcomingMeetingsCount, unreadNotifications] =
+    const employees = await this.db.user.findMany({
+      where: { companyId: user.companyId, active: true, ...departmentConstraint },
+      orderBy: { name: 'asc' },
+      select: { id: true, createdAt: true, department: { select: { id: true, name: true } } },
+    });
+    const [latestEntries, previousEntries, periodEntries, currentHires, previousHires, departments, logs, projects, upcomingMeetings, upcomingMeetingsCount, unreadNotifications] =
       await Promise.all([
-        this.db.user.findMany({
-          where: { companyId: user.companyId, active: true, ...departmentConstraint },
-          orderBy: { name: 'asc' },
-          select: {
-            id: true,
-            createdAt: true,
-            department: { select: { id: true, name: true } },
-            timeEntries: {
-              orderBy: [{ recordedAt: 'desc' }, { id: 'desc' }],
-              take: 1,
-              select: { type: true },
-            },
-          },
-        }),
-        this.db.timeEntry.findMany({
+        employees.length ? this.db.effectiveTimeEntry.findMany({
+          where: { companyId: user.companyId, userId: { in: employees.map((employee: any) => employee.id) } },
+          orderBy: [{ recordedAt: 'desc' }, { id: 'desc' }],
+          distinct: ['userId'],
+          select: { userId: true, type: true, recordedAt: true },
+        }) : Promise.resolve([]),
+        this.db.effectiveTimeEntry.findMany({
           where: { companyId: user.companyId, recordedAt: { lt: previousFrom }, ...timeEntryUserConstraint },
           orderBy: [{ recordedAt: 'desc' }, { id: 'desc' }],
           distinct: ['userId'],
           select: { id: true, userId: true, type: true, recordedAt: true },
         }),
-        this.db.timeEntry.findMany({
+        this.db.effectiveTimeEntry.findMany({
           where: { companyId: user.companyId, recordedAt: { gte: previousFrom, lte: now }, ...timeEntryUserConstraint },
           orderBy: [{ recordedAt: 'asc' }, { id: 'asc' }],
           select: { id: true, userId: true, type: true, recordedAt: true },
@@ -131,8 +128,9 @@ export class DashboardService {
       ]),
     );
 
+    const latestByUser = new Map(latestEntries.map((entry: any) => [entry.userId, entry]));
     for (const employee of employees) {
-      const status = statusFromLastEntry(employee.timeEntries[0]?.type);
+      const status = statusFromLastEntry((latestByUser.get(employee.id) as any)?.type);
       const statusKey = status === 'WORKING' ? 'working' : status === 'ON_BREAK' ? 'onBreak' : 'offDuty';
       statusCounts[statusKey] += 1;
 

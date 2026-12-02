@@ -1,5 +1,5 @@
-import { Transform } from 'class-transformer';
-import { IsBoolean, IsEmail, IsEnum, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsEmail, IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min, Max, MinLength } from 'class-validator';
 import { Role } from '../../common/domain-types';
 
 export class CreateUserDto {
@@ -38,4 +38,24 @@ export class UpdateUserDto {
 
   @IsOptional() @IsBoolean()
   active?: boolean;
+}
+
+export class UserListQueryDto {
+  @IsOptional() @IsString() @MaxLength(100)
+  q?: string;
+
+  @IsOptional() @IsUUID()
+  departmentId?: string;
+
+  @IsOptional() @IsIn(['active', 'inactive', 'all'])
+  status?: 'active' | 'inactive' | 'all';
+
+  @IsOptional() @IsEnum(Role)
+  role?: Role;
+
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100000)
+  page?: number;
+
+  @IsOptional() @Type(() => Number) @IsInt() @Min(10) @Max(100)
+  pageSize?: number;
 }

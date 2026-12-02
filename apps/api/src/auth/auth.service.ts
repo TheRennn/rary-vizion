@@ -1,5 +1,4 @@
 import { ConflictException, Injectable, NotFoundException, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { AuthUser } from '../common/auth-user';
 import { Role } from '../common/domain-types';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
@@ -7,7 +6,7 @@ import { SupabaseDataService } from '../supabase/supabase.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly config: ConfigService, private readonly supabase: SupabaseDataService) {}
+  constructor(private readonly supabase: SupabaseDataService) {}
 
   private async sessionFrom(result: any) {
     if (result.error || !result.data?.session || !result.data.user) {
@@ -31,39 +30,6 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     return this.sessionFrom(await this.supabase.publicClient.auth.signInWithPassword({ email: dto.email, password: dto.password }));
-  }
-
-  async devLogin() {
-    if (
-      this.config.get<string>('DEV_AUTO_LOGIN') === 'false'
-      || this.config.get<string>('NODE_ENV') === 'production'
-      || (!this.supabase.development && !this.supabase.local)
-    ) throw new NotFoundException();
-    const email = 'owner@demo.com';
-    const password = this.config.get<string>('DEV_DEMO_PASSWORD') ?? 'Demo@12345';
-    const listed = await this.supabase.adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (listed.error) throw new ServiceUnavailableException('Não foi possível consultar os usuários de desenvolvimento no Supabase');
-    const existing = listed.data.users.find((user) => user.email?.toLowerCase() === email);
-    let userId: string;
-    if (existing) {
-      userId = existing.id;
-      const updated = await this.supabase.adminClient.auth.admin.updateUserById(userId, { password, email_confirm: true });
-      if (updated.error) throw new ServiceUnavailableException(`Não foi possível preparar o usuário demo no Supabase: ${updated.error.message}`);
-    } else {
-      const created = await this.supabase.adminClient.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name: 'Owner Demo', companyName: 'RARY Demo' } });
-      if (created.error && created.error.code !== 'email_exists') throw new ServiceUnavailableException(`Não foi possível criar o usuário demo no Supabase: ${created.error.message}`);
-      if (created.error) throw new ServiceUnavailableException('O usuário demo foi criado em paralelo; tente novamente.');
-      userId = created.data.user.id;
-    }
-
-    const { data: profile, error: profileError } = await this.supabase.adminClient.from('users')
-      .update({ role: 'OWNER', active: true })
-      .eq('id', userId)
-      .select('id')
-      .maybeSingle();
-    if (profileError) throw new ServiceUnavailableException(`Não foi possível preparar o perfil demo: ${profileError.message}`);
-    if (!profile) throw new ServiceUnavailableException('O perfil demo não existe. Aplique as migrations do Supabase antes de entrar.');
-    return this.sessionFrom(await this.supabase.publicClient.auth.signInWithPassword({ email, password }));
   }
 
   async authenticate(token: string): Promise<AuthUser> {

@@ -48,15 +48,6 @@ export class AuthController {
     return { authenticated: true };
   }
 
-  @Public()
-  @HttpCode(200)
-  @Post('dev-login')
-  async devLogin(@Res({ passthrough: true }) response: Response) {
-    const session = await this.auth.devLogin();
-    setSessionCookie(response, session.token, session.refreshToken, session.expiresAt);
-    return { authenticated: true };
-  }
-
   @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user);

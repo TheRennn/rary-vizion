@@ -1,5 +1,7 @@
 # Sprint 17 — Database activation and integration
 
+> Historical note (2026-12-01): the local `/demo` fixture screen described by older records was removed and now redirects to `/register`.
+
 ## Execution status
 
 Sprint 17 is **in progress and blocked on local Supabase credentials**. The user authorized use of development project ref `qrfqmebjgovrnqytvshf` for migrations and disposable integration data. The ref matches the host configured in `apps/api/.env.dev.local`. The operational `.env` was not changed, and no remote write has been attempted.

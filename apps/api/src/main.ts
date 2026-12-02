@@ -43,7 +43,7 @@ async function bootstrap() {
   const rateLimitStore = app.get(RateLimitStore);
   app.use(async (request: Request, response: Response, next: NextFunction) => {
     const path = request.path;
-    const limit = path === '/api/auth/login' || path === '/api/auth/register' || path === '/api/auth/dev-login' ? Number(process.env.RATE_LIMIT_AUTH_MAX ?? 10)
+    const limit = path === '/api/auth/login' || path === '/api/auth/register' ? Number(process.env.RATE_LIMIT_AUTH_MAX ?? 10)
       : path === '/api/meetings/join' ? Number(process.env.RATE_LIMIT_MEETING_MAX ?? 30) : Number(process.env.RATE_LIMIT_DEFAULT_MAX ?? 300);
     const key = `${request.ip}:${path}`;
     const now = Date.now();

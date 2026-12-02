@@ -1,7 +1,7 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333/api';
 const API_TIMEOUT_MS = 15_000;
 export const AUTH_EXPIRED_EVENT = 'vizion:auth-expired';
-const PUBLIC_AUTH_PATHS = new Set(['/auth/login', '/auth/register', '/auth/dev-login']);
+const PUBLIC_AUTH_PATHS = new Set(['/auth/login', '/auth/register']);
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {

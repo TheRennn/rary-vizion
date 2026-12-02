@@ -26,6 +26,14 @@ export class MeetingsController {
     return this.meetings.joinByCode(user, body.code);
   }
 
+  @Get('media-status')
+  @RequirePermission('meetings', 'view')
+  mediaStatus() { return this.meetings.mediaStatus; }
+
+  @Post(':id/media-token')
+  @RequirePermission('meetings', 'view')
+  mediaToken(@CurrentUser() user: AuthUser, @Param('id') id: string) { return this.meetings.mediaToken(user, id); }
+
   @Get(':code')
   @RequirePermission('meetings', 'view')
   get(@CurrentUser() user: AuthUser, @Param('code') code: string) {

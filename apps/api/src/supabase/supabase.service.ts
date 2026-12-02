@@ -19,12 +19,16 @@ type SupabaseModel = {
 
 const models: Record<string, string> = {
   company: 'companies', department: 'departments', user: 'users', session: 'sessions',
-  permissionGrant: 'permission_grants', timeEntry: 'time_entries', auditLog: 'audit_logs',
+  permissionGrant: 'permission_grants', timeEntry: 'time_entries', effectiveTimeEntry: 'effective_time_entries', auditLog: 'audit_logs',
   activityEvent: 'activity_events',
   conversation: 'conversations', conversationParticipant: 'conversation_participants',
-  chatMessage: 'chat_messages', project: 'projects', projectTask: 'project_tasks', projectTaskComment: 'project_task_comments', projectTaskDependency: 'project_task_dependencies',
+  chatMessage: 'chat_messages', chatMessageReaction: 'chat_message_reactions', project: 'projects', projectTask: 'project_tasks', projectTaskComment: 'project_task_comments', projectTaskDependency: 'project_task_dependencies',
   meeting: 'meetings', meetingParticipant: 'meeting_participants', notification: 'notifications',
   workspacePreference: 'workspace_preferences', focusSession: 'focus_sessions', calendarEvent: 'calendar_events',
+  document: 'documents',
+  automationRule: 'automation_rules', automationRun: 'automation_runs',
+  timeAdjustmentRequest: 'time_adjustment_requests', timeAdjustmentEntry: 'time_adjustment_entries',
+  chatAttachment: 'chat_attachments',
 };
 const relations: Record<string, Record<string, string>> = {
   users: { company: 'companies', department: 'departments', timeEntries: 'time_entries', sessions: 'sessions', conversations: 'conversation_participants', sentMessages: 'chat_messages' },
@@ -36,7 +40,7 @@ const relations: Record<string, Record<string, string>> = {
   focus_sessions: { task: 'project_tasks' },
   conversations: { participants: 'conversation_participants', messages: 'chat_messages' },
   conversation_participants: { user: 'users', conversation: 'conversations' },
-  chat_messages: { sender: 'users', conversation: 'conversations' },
+  chat_messages: { sender: 'users', conversation: 'conversations', reactions: 'chat_message_reactions', attachments: 'chat_attachments' },
 };
 const snake = (value: string) => value.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 const camel = (value: string) => value.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -91,11 +95,13 @@ export class SupabaseDataService implements OnModuleDestroy {
   declare readonly session: SupabaseModel;
   declare readonly permissionGrant: SupabaseModel;
   declare readonly timeEntry: SupabaseModel;
+  declare readonly effectiveTimeEntry: SupabaseModel;
   declare readonly auditLog: SupabaseModel;
   declare readonly activityEvent: SupabaseModel;
   declare readonly conversation: SupabaseModel;
   declare readonly conversationParticipant: SupabaseModel;
   declare readonly chatMessage: SupabaseModel;
+  declare readonly chatMessageReaction: SupabaseModel;
   declare readonly project: SupabaseModel;
   declare readonly projectTask: SupabaseModel;
   declare readonly projectTaskComment: SupabaseModel;
@@ -106,6 +112,12 @@ export class SupabaseDataService implements OnModuleDestroy {
   declare readonly workspacePreference: SupabaseModel;
   declare readonly focusSession: SupabaseModel;
   declare readonly calendarEvent: SupabaseModel;
+  declare readonly document: SupabaseModel;
+  declare readonly automationRule: SupabaseModel;
+  declare readonly automationRun: SupabaseModel;
+  declare readonly timeAdjustmentRequest: SupabaseModel;
+  declare readonly timeAdjustmentEntry: SupabaseModel;
+  declare readonly chatAttachment: SupabaseModel;
   private readonly modelCache = new Map<string, any>();
 
   constructor(config: ConfigService) {

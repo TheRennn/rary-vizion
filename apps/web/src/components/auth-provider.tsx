@@ -24,8 +24,6 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// Padrão de desenvolvimento. Defina NEXT_PUBLIC_DEV_AUTO_LOGIN=false para exigir login.
-const DEV_AUTO_LOGIN = process.env.NEXT_PUBLIC_DEV_AUTO_LOGIN !== 'false';
 const SESSION_REFRESH_MS = 50 * 60 * 1000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -62,7 +60,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function boot() {
       try {
-        if (process.env.NODE_ENV !== 'production' && window.location.pathname === '/demo') return;
         try {
           await api('/auth/refresh', { method: 'POST' });
           await authenticate();
@@ -70,13 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (e) {
           if (e instanceof ApiError && e.status === 0) throw e;
         }
-        if (DEV_AUTO_LOGIN) {
-          await api('/auth/dev-login', { method: 'POST' });
-          await authenticate();
-        }
       } catch (e) {
         if (e instanceof ApiError && e.status === 0) setApiOffline(e.message);
-        // Demais erros (ex.: dev-login desabilitado) caem na tela de login normal.
       } finally {
         if (!cancelled) setLoading(false);
       }

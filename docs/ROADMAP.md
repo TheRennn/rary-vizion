@@ -8,6 +8,8 @@ Este roadmap parte da auditoria do repositório em 19/11/2026. “Pendente” si
 
 > **Atualização em 21/11/2026:** a infraestrutura PostgreSQL/Prisma descrita nos registros históricos foi removida do runtime. Supabase Auth e Supabase PostgREST são a única persistência suportada. Use o README e `supabase/migrations` para a arquitetura atual.
 
+> **Atualização em 01/12/2026:** Chat recebeu canais, respostas, reações, fixação e anexos privados; também foram concluídos Documents, Monitor agregado auditado, Intelligence com contexto agregado, automações e mídia LiveKit. Time agora tem pedidos/aprovação de correção sem alterar registros originais. Workforce recebeu filtros e paginação server-side e histórico auditado de perfil. A rota `/demo`, as contas de teste e o login de desenvolvimento foram removidos; o site usa cadastro real e registros persistidos. Seis migrations aditivas foram criadas (doze no total), pendentes de aplicação no ref de desenvolvimento por falta de token e senha DB locais. O projeto visível na conexão Supabase do Codex é outro (rary-client, schema de leads/workspaces), então não foi usado para aplicar migrations do Vizion. OpenAI e LiveKit exigem chaves de backend. O build API/Web e o verificador estático local passaram; não houve teste remoto.
+
 ## Sprint 02 — Backend e Arquitetura
 
 - **Objetivo:** estabilizar contratos, persistência e limites de segurança antes da expansão funcional.
@@ -169,27 +171,27 @@ Este roadmap parte da auditoria do repositório em 19/11/2026. “Pendente” si
 
 ## Sprint 12 — Workforce e Time: fluxos completos
 
-- **Diagnóstico:** diretório agora permite cadastro, edição, arquivamento/reativação e filtros locais, com trilha de auditoria básica. Ainda não há paginação no servidor, histórico profissional consultável, hierarquia persistida, solicitações nem aprovações de jornada.
+- **Diagnóstico atual:** diretório permite cadastro, edição, arquivamento/reativação, busca/filtros/paginação server-side e histórico de auditoria no perfil. Correções de jornada têm solicitação, decisão auditada e visão efetiva imutável; histórico profissional e hierarquia organizacional não existem.
 - **Objetivo e prioridade:** completar as operações prioritárias de pessoas e jornada com trilha de auditoria. **Prioridade:** Alta.
 - **Escopo e dependências:** API Supabase, páginas `/workforce` e `/time`; depende da conclusão das pendências críticas de segurança do Sprint 02.
-- **Backend/banco:** migrar filtros para query paginada por empresa; API de histórico de alterações a partir da auditoria; modelo de solicitação de ajuste/aprovação sem editar registros de ponto existentes; validar índices no Supabase.
+- **Backend/banco:** filtros paginados por empresa, API de histórico de auditoria e solicitações/aprovações de jornada imutáveis estão implementados. Validar as migrations e índices no Supabase após aplicar o schema.
 - **Frontend:** perfil lateral com atividade auditada, filtros server-side, paginação, estado de arquivado; página/painel de aprovações e histórico com origem, estado e autor da decisão.
 - **Integrações:** Workforce com Time por usuário/departamento; resumo de jornada no perfil somente se permitido pelo papel.
 - **Validação/risco:** testes de autorização por papel e tenant, transições de aprovação, filtros/paginação e concorrência; risco de regras trabalhistas/configuração por empresa requer decisão de produto e revisão apropriada.
-- **Critérios:** [x] API não promove papel acima do permitido; [x] edição/arquivamento auditam mudanças; [ ] ponto original preservado no fluxo de ajustes; [ ] filtros server-side e aprovações persistem e refletem nos dados.
-- **Status:** Planejado.
+- **Critérios:** [x] API não promove papel acima do permitido; [x] edição/arquivamento auditam mudanças; [x] ponto original preservado no modelo de ajustes; [x] filtros server-side; [ ] validar aprovação no banco remoto.
+- **Status:** Parcial — implementação local concluída, validação de banco pendente.
 
 ## Sprint 13 — Chat: canais e colaboração
 
-- **Diagnóstico:** conversas diretas e grupos nomeados persistidos, com polling e histórico paginado; inexistem canais, threads e anexos.
+- **Diagnóstico atual:** conversas diretas, grupos, canais públicos/privados, threads, reações, fixação e anexos privados, com polling e histórico paginado.
 - **Objetivo e prioridade:** habilitar colaboração em canais respeitando associação e escopo de empresa. **Prioridade:** Alta.
 - **Escopo e dependências:** API/schema Chat, `/chat`, notificações; depende de infraestrutura de sessão/tenant (Sprint 02) e decisão de storage/tempo real.
-- **Backend/banco:** modelo de canais e associação, regras de acesso, busca paginada e endpoint de criação de grupos; idempotência para mensagens; só implementar upload após escolher storage com controles de acesso.
+- **Backend/banco:** modelo de canal/membros e regras de acesso, busca e histórico paginado, criação de grupos/canais, reações, respostas, fixação e anexos em Storage privado estão implementados. Idempotência de envio continua pendente.
 - **Frontend:** navegação por conversas/canais, criação de canal, descrição e membros, busca, thread/resposta, feedback de envio/reconexão e layout mobile.
 - **Integrações:** mensagens relacionadas a projetos somente após Sprint 14; notificação vinculada a canal será consolidada no Sprint 15.
 - **Validação/risco:** teste de participante/não participante e tenant, mensagens duplicadas, cursor/paginação, falha de rede e acessibilidade por teclado.
-- **Critérios:** [ ] canais persistem; [ ] permissões são validadas no servidor; [ ] polling/socket não duplica mensagens; [ ] estados mobile e vazio tratados.
-- **Status:** Planejado.
+- **Critérios:** [x] canais persistem; [x] permissões são validadas no servidor; [ ] transporte realtime/presença e estado de reconexão; [x] anexos limitados e privados; [ ] validar schema no Supabase remoto.
+- **Status:** Parcial — fluxos principais implementados; realtime, presença e validação remota pendentes.
 
 ## Sprint 14 — Projects: projetos e tarefas essenciais
 

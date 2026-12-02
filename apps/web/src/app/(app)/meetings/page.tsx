@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/components/auth-provider';
+import { LiveMeetingRoom, type MediaAccess } from '@/components/live-meeting-room';
 
 type Meeting = { id: string; name: string; description: string | null; startsAt: string; durationMinutes: number; code: string; accessMode: string; participants: Array<{ userId: string; joinedAt: string | null }> };
 
@@ -13,6 +14,9 @@ export default function MeetingsPage() {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [joined, setJoined] = useState<Meeting | null>(null);
+  const [media, setMedia] = useState<MediaAccess | null>(null);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [mediaError, setMediaError] = useState('');
 
   const load = async () => {
     try { setMeetings(await api<Meeting[]>('/meetings')); setError(null); }
@@ -32,16 +36,18 @@ export default function MeetingsPage() {
   async function join(value?: string) {
     try {
       const meeting = await api<Meeting>('/meetings/join', { method: 'POST', body: { code: value || code } });
-      setJoined(meeting); setError(null);
+      setJoined(meeting); setError(null); setMedia(null); setMediaError(''); setMediaLoading(true);
+      try { setMedia(await api<MediaAccess>(`/meetings/${meeting.id}/media-token`, { method: 'POST' })); }
+      catch (e) { setMediaError(e instanceof Error ? e.message : 'O serviço de áudio e vídeo não está configurado.'); }
+      finally { setMediaLoading(false); }
     } catch (e) { setError(e instanceof Error ? e.message : 'Reunião não encontrada'); }
   }
 
   if (joined) return (
     <div className="space-y-4">
-      <header className="page-heading"><div><p className="eyebrow">Sala preparada</p><h1>{joined.name}</h1></div><button className="btn-ghost" onClick={() => setJoined(null)}>Sair da sala</button></header>
-      <section className="card grid min-h-[420px] place-items-center p-6 text-center">
-        <div><div className="mx-auto grid h-20 w-20 place-items-center rounded-full border border-primary/30 bg-primary/10 text-2xl font-semibold">R</div><p className="mt-4 text-sm font-medium">Sala sem transmissão externa</p><p className="mt-2 max-w-md text-xs leading-5 text-muted">A reunião foi persistida e registrada no espaço de trabalho. LiveKit não está configurado neste ambiente, portanto câmera, áudio e compartilhamento não são simulados.</p><p className="mt-4 rounded-md border border-line px-3 py-2 font-mono text-xs">Código {joined.code}</p></div>
-      </section>
+      <header className="page-heading"><div><p className="eyebrow">Reunião · {joined.code}</p><h1>{joined.name}</h1></div>{!media && <button className="btn-ghost" onClick={() => { setJoined(null); setMediaError(''); }}>Voltar à agenda</button>}</header>
+      {media && <LiveMeetingRoom access={media} onLeave={() => { setJoined(null); setMedia(null); }} />}
+      {!media && <section className="card grid min-h-56 place-items-center p-6 text-center"><div><p className="text-sm font-medium">{mediaLoading ? 'Preparando conexão segura…' : 'Reunião validada'}</p><p className="mt-2 max-w-md text-xs leading-5 text-muted">Áudio e vídeo são conectados pelo LiveKit. Câmera, microfone e compartilhamento só são ativados por você. A gravação está desativada.</p>{mediaError && <p role="status" className="mt-3 text-xs text-amber-100">{mediaError}</p>}<button className="btn-ghost mt-3" onClick={() => { setJoined(null); setMediaError(''); }}>Voltar à agenda</button></div></section>}
     </div>
   );
 

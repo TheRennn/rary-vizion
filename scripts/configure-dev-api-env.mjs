@@ -50,7 +50,6 @@ const output = [
   `SUPABASE_PUBLISHABLE_KEY=${values.SUPABASE_PUBLISHABLE_KEY}`,
   `SUPABASE_SECRET_KEY=${values.SUPABASE_SECRET_KEY}`,
   'PORT=3333',
-  'DEV_AUTO_LOGIN=false',
   'CORS_ORIGIN=http://localhost:3000',
   '',
 ].join('\n');

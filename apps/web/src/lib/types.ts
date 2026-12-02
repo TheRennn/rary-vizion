@@ -33,6 +33,7 @@ export interface TimeEntry {
   type: TimeEntryType;
   recordedAt: string;
   note: string | null;
+  adjustmentRequestId?: string | null;
 }
 
 export interface TodayResponse {
@@ -79,6 +80,10 @@ export interface ChatMessage {
   body: string;
   createdAt: string;
   sender: { id: string; name: string };
+  parentMessageId?: string | null;
+  pinnedAt?: string | null;
+  reactions?: Array<{ userId: string; emoji: string }>;
+  attachments?: Array<{ id: string; fileName: string; mimeType: string; fileSize: number }>;
 }
 
 export interface ChatMessagePage {

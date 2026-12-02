@@ -12,29 +12,6 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const demoAccounts = [
-    ['Superadministrador', 'superadmin@demo.com'],
-    ['Proprietário', 'owner@demo.com'],
-    ['Administrador', 'admin@demo.com'],
-    ['Gestor', 'manager@demo.com'],
-    ['Líder de equipe', 'teamleader@demo.com'],
-    ['Desenvolvedor', 'developer@demo.com'],
-    ['Convidado', 'guest@demo.com'],
-  ] as const;
-
-  async function loginDemo(email: string) {
-    setSubmitting(true);
-    setError(null);
-    try {
-      await login(email, 'Demo@12345');
-      router.replace('/dashboard');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha ao entrar');
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -81,23 +58,6 @@ export default function LoginPage() {
         <button className="btn w-full" disabled={submitting}>
           {submitting ? 'Entrando…' : 'Entrar'}
         </button>
-        <div className="space-y-2 border-t border-line pt-4">
-          <p className="text-xs font-medium text-muted">Contas de teste — senha: <code>Demo@12345</code></p>
-          <div className="grid grid-cols-2 gap-2">
-            {demoAccounts.map(([label, email]) => (
-              <button
-                key={email}
-                type="button"
-                className="btn-ghost text-xs"
-                disabled={submitting}
-                onClick={() => void loginDemo(email)}
-                title={email}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
         <p className="text-center text-sm text-muted">
           Sua empresa ainda não usa o Vizion?{' '}
           <Link href="/register" className="text-primary hover:underline">Criar conta</Link>
