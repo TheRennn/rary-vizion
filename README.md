@@ -66,10 +66,11 @@ npm run supabase:dev -- projects
 npm run supabase:dev -- migrations
 npm run supabase:dev -- dry-run
 npm run supabase:dev -- push --confirm-dev-write
-npm run dev:api:project
-npm run dev:web
+npm run dev
 npm run test:supabase-integration -w apps/api
 ```
+
+`npm run dev` inicia a API com o alvo de desenvolvimento validado e o frontend. Se preferir terminais separados, use `npm run dev:api:project` e `npm run dev:web`.
 
 `supabase:dev:configure` verifica que o ref solicitado coincide com `apps/api/.env` e copia apenas URL/chaves para `apps/api/.env.dev.local`; não altera o `.env` operacional. Esse arquivo é ignorado pelo Git. A CLI remota recebe somente o ref configurado e requer access token e senha do banco desse projeto. `db push` exige ainda `--confirm-dev-write`.
 
